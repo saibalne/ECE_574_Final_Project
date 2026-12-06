@@ -10,6 +10,9 @@
 //   +define+BUG_WSTRB_IGNORED   : write ignores WSTRB (full-word write)
 //   +define+BUG_BVALID_DROP     : BVALID deasserts without BREADY
 //   +define+BUG_RDATA_UNSTABLE  : RDATA changes while RVALID && !RREADY
+//   +define+BUG_SLVERR          : Return status is always ERR
+//   +define+BUG_RVALID_HIGH     : RValid stays high after the first read
+//   +define+BUG_EARLY_WRITE     : Address handshake triggers write
 // -----------------------------------------------------------------------------
 module axi4_lite_slave #(
   parameter int ADDR_WIDTH = 8,
@@ -88,8 +91,12 @@ module axi4_lite_slave #(
   assign aw_hs    = s_axil_awvalid && s_axil_awready;
   assign w_hs     = s_axil_wvalid  && s_axil_wready;
   assign b_hs     = s_axil_bvalid  && s_axil_bready;
+`ifdef BUG_EARLY_WRITE
+  assign do_write = aw_full;
+`else
   // Commit when both address and data are held and the B channel is free
   assign do_write = aw_full && w_full && (!s_axil_bvalid || s_axil_bready);
+`endif
 
   // Control (reset)
   always_ff @(posedge aclk) begin
@@ -153,9 +160,17 @@ module axi4_lite_slave #(
       s_axil_rresp  <= RESP_OKAY;
     end else if (ar_hs) begin
       s_axil_rvalid <= 1'b1;
+`ifdef BUG_SLVERR
+      s_axil_rresp  <= RESP_SLVERR;
+`else
       s_axil_rresp  <= addr_in_range(s_axil_araddr) ? RESP_OKAY : RESP_SLVERR;
+`endif
     end else if (s_axil_rready) begin
+`ifdef BUG_RVALID_HIGH
+      s_axil_rvalid <= 1'b1;
+`else
       s_axil_rvalid <= 1'b0;
+`endif
     end
   end
 
