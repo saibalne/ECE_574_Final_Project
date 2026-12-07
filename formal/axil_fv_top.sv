@@ -1,5 +1,5 @@
 
-// SMALL=3/16/2, MEDIUM=5/32/4, FULL=8/32/4 (ADDR/DATA/NUM_REGS)
+// SMALL=3/16/2, MEDIUM=5/32/4, FULL=8/32/64 (ADDR/DATA/NUM_REGS)
 `ifdef SMALL
 	//small
     `define ADDR_WIDTH 3
@@ -12,9 +12,9 @@
     `define NUM_REGS   4
 `else
 	// Full
-	`define ADDR_WIDTH 32
+	`define ADDR_WIDTH 8
     `define DATA_WIDTH 32
-    `define NUM_REGS   1024
+    `define NUM_REGS   64
 `endif
 
 module axil_fv_top#(parameter int ADDR_WIDTH = `ADDR_WIDTH,

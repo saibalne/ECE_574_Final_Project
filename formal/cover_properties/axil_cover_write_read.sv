@@ -36,6 +36,8 @@ module axil_cover#(parameter int ADDR_WIDTH = 8,
   cover_aw_transfer: cover property (@(posedge aclk) disable iff(!aresetn) s_axil_awvalid && s_axil_awready);
   // cover that a W transfer occurs
   cover_w_transfer: cover property (@(posedge aclk) disable iff(!aresetn) s_axil_wvalid && s_axil_wready);
+  // cover that a write is attempted with a 0 strobe
+  cover_w_empty_strobe: cover property (@(posedge aclk) disable iff(!aresetn) s_axil_wvalid && s_axil_wready && s_axil_wstrb==0);
   // Cover that a write transaction occurs
   cover_write_transaction: cover property (@(posedge aclk) disable iff(!aresetn) s_axil_awvalid && s_axil_awready && s_axil_wvalid && s_axil_wready);
   // cover that response is valid
